@@ -8,6 +8,7 @@ GameState initState(SDL_Renderer* renderer) {
         .object_length = 0,
         .renderer = renderer
     };
+    SDL_PumpEvents();
 
     return g;
 }
@@ -18,17 +19,18 @@ void renderFrame(GameState* state) {
         return;
     for(int i = 0; i < state->object_length; i++) {
         GameActor* object = state->objects[i];
-        SDL_Rect objectRect = (SDL_Rect){
+        SDL_Rect destRect = (SDL_Rect){
             .x = object->position.x,
             .y = object->position.y,
-            .w = object->width,
-            .h = object->height
+            .w = object->textureWidth,
+            .h = object->textureHeight
         };
         if(object != NULL) {
-            SDL_RenderCopy(state->renderer, object->texture, NULL, &objectRect);
+            SDL_RenderCopy(state->renderer, object->texture, NULL, &destRect);
         }
     }
     SDL_RenderPresent(state->renderer);
+    state->frameCount++;
 }
 
 void addObject(GameState* state, GameActor* object) {

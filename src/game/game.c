@@ -6,9 +6,17 @@
 #include "vector.h"
 
 void initGame(GameState* state) {
-    GameActor* smile = createGameActor(state, "assets/smile.jpg", (Vector){ .x = 250, .y = 0 }, 50, 50 );
-    applySystem(smile, MOVEMENT|CONTROL|GRAVITY);
-    addObject(state, smile);
+  GameActor *smile = createGameActor((CreateGameActorArgs){
+      .renderer = state->renderer,
+      .texturePath = "assets/smile.jpg",
+      .position = (Vector){.x = 250, .y = 0},
+      .textureWidth = 50,
+      .textureHeight = 50,
+      .spritesheetWidth = 50,
+      .spritesheetHeight = 50
+    });
+  applySystem(smile, MOVEMENT|CONTROL|GRAVITY);
+  addObject(state, smile);
 }
 
 void loop(GameState* state) {
@@ -23,5 +31,5 @@ void loop(GameState* state) {
     free(systems);
 
     //TODO framerate
-    SDL_Delay(10);
+    SDL_Delay(1000/60);
 }

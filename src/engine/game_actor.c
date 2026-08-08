@@ -1,17 +1,18 @@
 #include "game_actor.h"
-#include "game_state.h"
 #include <SDL.h>
 #include "sdl_utils.h"
 
-GameActor* createGameActor(GameState* state, const char* texturePath, Vector position, int width, int height) {
-    SDL_Texture* texture = createTexture(state->renderer, texturePath);
+GameActor* createGameActor(CreateGameActorArgs args) {
+    SDL_Texture* texture = createTexture(args.renderer, args.texturePath);
     GameActor* result = malloc(sizeof(GameActor));
     *result = (GameActor){
-        .texture = texture,
-        .position = position,
-        .width = width,
-        .height = height,
-        .velocity = (Vector){ .x = 0, .y = 0 }
+      .texture = texture,
+      .position = args.position,
+      .textureWidth = args.textureWidth,
+      .textureHeight = args.textureHeight,
+      .spritesheetWidth = args.spritesheetWidth,
+      .spritesheetHeight = args.spritesheetHeight,
+      .velocity = (Vector){ .x = 0, .y = 0 }
     };
 
     return result;

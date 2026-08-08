@@ -8,7 +8,8 @@ typedef struct GameState {
     struct GameActor** objects;
     const Uint8* keyboardState;
     size_t object_length;
-    SDL_Renderer* renderer;
+    SDL_Renderer *renderer;
+    Uint64 frameCount;
 } GameState;
 
 GameState initState(SDL_Renderer*);

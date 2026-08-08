@@ -2,18 +2,28 @@
 #define GAME_ACTOR_H
 #include <SDL.h>
 #include "vector.h"
-#include "game_state.h"
 
-struct GameState;
 typedef struct GameActor {
     SDL_Texture* texture;
     int system;
-    int width;
-    int height;
+    int textureWidth;
+    int textureHeight;
+    int spritesheetWidth;
+    int spritesheetHeight;
     Vector position;
     Vector velocity;
 } GameActor;
 
-GameActor* createGameActor(struct GameState* state, const char* texturePath, Vector, int, int);
+typedef struct CreateGameActorArgs {
+  SDL_Renderer *renderer;
+  const char *texturePath;
+  Vector position;
+  int textureWidth;
+  int textureHeight;
+  int spritesheetWidth;
+  int spritesheetHeight;
+} CreateGameActorArgs;
+
+GameActor* createGameActor(CreateGameActorArgs);
 
 #endif

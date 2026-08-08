@@ -12,8 +12,8 @@ void applyControls(GameState* state, GameActor* object) {
 
     static int jumpHeld = 0;
 
-    Vector left =  (Vector){ .x = -0.5 };
-    Vector right = (Vector){ .x =  0.5 };
+    Vector left =  (Vector){ .x = -0.5, .y = 0 };
+    Vector right = (Vector){ .x =  0.5, .y = 0 };
 
     if(state->keyboardState[SDL_SCANCODE_A]) {
         addVector(&object->velocity, left);
