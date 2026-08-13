@@ -1,3 +1,4 @@
+#include <SDL.h>
 #include "controls.h"
 #include "game_state.h"
 #include "game_actor.h"
@@ -10,8 +11,6 @@ void applyControls(GameState* state, GameActor* object) {
         return;
     }
 
-    static int jumpHeld = 0;
-
     Vector left =  (Vector){ .x = -0.5, .y = 0 };
     Vector right = (Vector){ .x =  0.5, .y = 0 };
 
@@ -22,13 +21,13 @@ void applyControls(GameState* state, GameActor* object) {
         addVector(&object->velocity, right);
     }
 
-    if(state->keyboardState[SDL_SCANCODE_SPACE] && !jumpHeld) {
-        object->velocity.y = -5.0;
-        jumpHeld = 1;
+    SDL_mutex* mutex = state->audioThreadMutex;
+    SDL_LockMutex(mutex);
+    if(state->lastSamplesAmplitude > 1 << 10) {
+      if(object->velocity.y > -7.5) object->velocity.y = -15.0;
+      state->lastSamplesAmplitude = 0;
     }
-    else if(!state->keyboardState[SDL_SCANCODE_SPACE] && jumpHeld) { 
-        jumpHeld = 0;
-    }
+    SDL_UnlockMutex(mutex);
 }
 
 System controlsSystem = {

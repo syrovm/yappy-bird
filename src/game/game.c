@@ -1,11 +1,34 @@
 #include <SDL.h>
+#include <assert.h>
 #include "game_state.h"
 #include "game_actor.h"
 #include "system.h"
 #include "game_systems.h"
 #include "vector.h"
 
+int max(int a, int b) {
+  if(a > b)
+    return a;
+  else
+    return b;
+}
+
+void callback(void* userdata, Uint8* stream, int len) {
+  GameState* state = (GameState*)userdata;
+  SDL_mutex* mutex = state->audioThreadMutex;
+  Sint16* samples = (Sint16*)stream;
+  int numSamples = len / sizeof(Sint16);
+  SDL_LockMutex(mutex);
+  for(int n = 0; n < numSamples; n++) {
+    state->lastSamplesAmplitude = max(state->lastSamplesAmplitude, samples[n]);
+  }
+  SDL_UnlockMutex(mutex);
+}
+
 void initGame(GameState* state) {
+  int numMics = SDL_GetNumAudioDevices(SDL_TRUE);
+  assert(numMics > 0);
+  
   GameActor *smile = createGameActor((CreateGameActorArgs){
       .renderer = state->renderer,
       .texturePath = "assets/smile.jpg",
@@ -17,6 +40,7 @@ void initGame(GameState* state) {
     });
   applySystem(smile, MOVEMENT|CONTROL|GRAVITY);
   addObject(state, smile);
+  addRecordingDevice(state, callback, 1);
 }
 
 void loop(GameState* state) {

@@ -1,19 +1,26 @@
 #include "game_state.h"
+#include "sdl_utils.h"
 #include <SDL.h>
 
-GameState initState(SDL_Renderer* renderer) {
-    GameState g = (GameState){
-        .objects = NULL,
-        .keyboardState = SDL_GetKeyboardState(NULL),
-        .object_length = 0,
-        .renderer = renderer
+void initState(GameState* state, SDL_Renderer* renderer) {
+    SDL_AudioSpec dummy;
+    SDL_zero(dummy);
+    state->objects = NULL;
+    state->keyboardState = SDL_GetKeyboardState(NULL);
+    state->recordingDeviceState = (RecordingDeviceState){
+      .openDeviceId = -1,
+      .receivedDeviceAudioSpec = dummy
     };
+    state->audioThreadMutex = SDL_CreateMutex();
+    state->lastSamplesAmplitude = 0;
+    state->object_length = 0;
+    state->renderer = renderer;
+    state->frameCount = 0;
     SDL_PumpEvents();
-
-    return g;
 }
 
 void renderFrame(GameState* state) {
+    SDL_SetRenderDrawColor(state->renderer, 0, 0, 0, 255);
     SDL_RenderClear(state->renderer);
     if(!state->objects)
         return;
@@ -41,6 +48,13 @@ void addObject(GameState* state, GameActor* object) {
     else
         state->objects = realloc(state->objects, sizeof(GameActor*) * (++state->object_length));
     state->objects[state->object_length - 1] = object;
+}
+
+void addRecordingDevice(GameState* state, SDL_AudioCallback callback, int deviceId) {
+  RecordingDeviceState recordingDeviceState;
+  openRecordingDevice(&recordingDeviceState, callback, state, deviceId);
+  state->recordingDeviceState = recordingDeviceState;
+  state->lastSamplesAmplitude = 0;
 }
 
 void destroyGameActor(GameActor* object) {

@@ -10,7 +10,7 @@ void applyGravity(GameState* state, GameActor* object) {
         return;
     }
 
-    addVector(&object->velocity, (Vector){ .x = 0, .y = 0.1 });
+    addVector(&object->velocity, (Vector){ .x = 0, .y = 0.5 });
 }
 
 System gravitySystem = {

@@ -7,12 +7,13 @@ GameActor* createGameActor(CreateGameActorArgs args) {
     GameActor* result = malloc(sizeof(GameActor));
     *result = (GameActor){
       .texture = texture,
-      .position = args.position,
+      .system = 0,
       .textureWidth = args.textureWidth,
       .textureHeight = args.textureHeight,
       .spritesheetWidth = args.spritesheetWidth,
       .spritesheetHeight = args.spritesheetHeight,
-      .velocity = (Vector){ .x = 0, .y = 0 }
+      .position = args.position,
+      .velocity = (Vector){ .x = 0, .y = 0 },
     };
 
     return result;

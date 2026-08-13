@@ -1,9 +1,12 @@
 #include "sdl_utils.h"
+#include "SDL_audio.h"
+#include "SDL_stdinc.h"
 #include <SDL.h>
 #include <SDL_image.h>
+#include <assert.h>
 
 int init() {
-    if(SDL_Init(SDL_INIT_VIDEO) != 0) {
+  if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
         printf("SDL_Init Error: %s\n", SDL_GetError());
         return 1;
     }
@@ -34,6 +37,27 @@ SDL_Renderer* createRenderer(SDL_Window* window) {
     }
 
     return renderer;
+}
+
+void openRecordingDevice(RecordingDeviceState* state, SDL_AudioCallback callback, void* userdata, int deviceIndex) {
+  int numRecordingDevices = SDL_GetNumAudioDevices(SDL_TRUE);
+  assert(numRecordingDevices > 0);
+
+  SDL_AudioSpec expectedSpec;
+  SDL_zero(expectedSpec);
+  expectedSpec.freq = 44100;
+  expectedSpec.format = AUDIO_S16;
+  expectedSpec.channels = 1;
+  expectedSpec.samples = 64;
+  expectedSpec.callback = callback;
+  expectedSpec.userdata = userdata;
+
+  SDL_AudioSpec receivedSpec;
+  SDL_zero(receivedSpec);
+  state->openDeviceId = SDL_OpenAudioDevice(SDL_GetAudioDeviceName(deviceIndex, SDL_TRUE), SDL_TRUE, &expectedSpec, &receivedSpec, SDL_AUDIO_ALLOW_FORMAT_CHANGE);
+  state->receivedDeviceAudioSpec = receivedSpec;
+
+  SDL_PauseAudioDevice(state->openDeviceId, SDL_FALSE);
 }
 
 SDL_Texture* createTexture(SDL_Renderer* renderer, const char* path) {

@@ -24,7 +24,8 @@ int main() {
     }
 
     //init game state
-    GameState state = initState(renderer);
+    GameState state;
+    initState(&state, renderer);
     initGame(&state);
 
     //game loop
