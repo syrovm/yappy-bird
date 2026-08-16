@@ -12,7 +12,7 @@ int main() {
     }
 
     // allocate window stuff
-    SDL_Window* window = createWindow("Test", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 640, 480, SDL_WINDOW_SHOWN);
+    SDL_Window* window = createWindow("Test", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1920, 1080, SDL_WINDOW_SHOWN);
     if(window == NULL) {
         printf("Window failed to allocate. Exiting.\n");
         return 1;
@@ -41,6 +41,7 @@ int main() {
     }
 
     //cleanup
+    removeRecordingDevice(&state);
     deallocState(&state);
     cleanup(window, renderer);
 

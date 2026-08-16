@@ -20,6 +20,7 @@ void initState(GameState* state, SDL_Renderer*);
 void renderFrame(GameState* state);
 void addObject(GameState* state, struct GameActor* object);
 void addRecordingDevice(GameState* state, SDL_AudioCallback callback, int deviceId);
+void removeRecordingDevice(GameState *state);
 void removeObject(GameState* state, struct GameActor* object);
 void deallocState(GameState* state);
 

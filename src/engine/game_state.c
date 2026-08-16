@@ -3,14 +3,11 @@
 #include <SDL.h>
 
 void initState(GameState* state, SDL_Renderer* renderer) {
-    SDL_AudioSpec dummy;
-    SDL_zero(dummy);
+    RecordingDeviceState initRecordingDeviceState;
+    initRecordingState(&initRecordingDeviceState);
     state->objects = NULL;
     state->keyboardState = SDL_GetKeyboardState(NULL);
-    state->recordingDeviceState = (RecordingDeviceState){
-      .openDeviceId = -1,
-      .receivedDeviceAudioSpec = dummy
-    };
+    state->recordingDeviceState = initRecordingDeviceState;
     state->audioThreadMutex = SDL_CreateMutex();
     state->lastSamplesAmplitude = 0;
     state->object_length = 0;
@@ -55,6 +52,14 @@ void addRecordingDevice(GameState* state, SDL_AudioCallback callback, int device
   openRecordingDevice(&recordingDeviceState, callback, state, deviceId);
   state->recordingDeviceState = recordingDeviceState;
   state->lastSamplesAmplitude = 0;
+}
+
+void removeRecordingDevice(GameState* state) {
+  if(state->recordingDeviceState.openDeviceId == -1) return;
+  closeRecordingDevice(state->recordingDeviceState.openDeviceId);
+  RecordingDeviceState initRecordingDeviceState;
+  initRecordingState(&initRecordingDeviceState);
+  state->recordingDeviceState = initRecordingDeviceState;
 }
 
 void destroyGameActor(GameActor* object) {

@@ -60,6 +60,17 @@ void openRecordingDevice(RecordingDeviceState* state, SDL_AudioCallback callback
   SDL_PauseAudioDevice(state->openDeviceId, SDL_FALSE);
 }
 
+void closeRecordingDevice(int deviceId) {
+  SDL_CloseAudioDevice(deviceId);
+}
+
+void initRecordingState(RecordingDeviceState *state) {
+  SDL_AudioSpec dummy;
+  SDL_zero(dummy);
+  state->openDeviceId = -1;
+  state->receivedDeviceAudioSpec = dummy;
+}
+
 SDL_Texture* createTexture(SDL_Renderer* renderer, const char* path) {
     SDL_Surface* surface = IMG_Load(path);
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);

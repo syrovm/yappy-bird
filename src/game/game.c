@@ -41,6 +41,7 @@ void initGame(GameState* state) {
   applySystem(smile, MOVEMENT|CONTROL|GRAVITY);
   addObject(state, smile);
   addRecordingDevice(state, callback, 1);
+  SDL_Delay(2000);
 }
 
 void loop(GameState* state) {
